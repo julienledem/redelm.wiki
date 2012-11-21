@@ -29,10 +29,13 @@ Meta data is stored in a footer.
 - meta data blocks are stored in JSON (TODO) (To simplify backward compatibility and compatibility)
 - the footer is gZipped.
 - a summary file consolidating all the footers from the part file is created in the partition directory. This allows faster look up of metadata by the InputFormat and easy adjunction of custom file footers to configure how the data should be read by specific applications that require converting the data to their own types.
+- we want to allow application specific customization without breaking cross compatibility. (Pig, Hive, ...)
 
 # To do
 - Skiplists to skip values in a row group when a filter is being evaluated on a different column.
 - Look into setting the HDFS block size to a large value (1-2GB) for the resulting file. The goal being to ensure complete collocation of column data withing the same data block (the row groups do no cross HDFS block boundary)
+- Explore a two pass generation: As row groups are buffered in memory, we want to flush them to disc when they get too big, however, when scanning the data we want to have larger blocks so that we can have more effective scans. We could write files with relatively small row groups and rewrite them in the end one column at a time in bigger chunks.
+- figure out the best way to deal with schema conversion across systems (Pig, Hive, Thrift, ...) and a good way to capture types that are not in the Protobuf spec (Map, Set, ...)
 
 # File layout:
 _See the picture after the description_
