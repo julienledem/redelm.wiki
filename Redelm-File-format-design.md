@@ -27,6 +27,7 @@ Meta data is stored in a footer.
 - a given row group is buffered in memory and is flushed to disk when a threshold is reached.
 - meta data blocks are stored in JSON (TODO) (To simplify backward compatibility and compatibility)
 - the footer is gZipped.
+- a summary file consolidating all the footers from the part file is created in the partition directory. This allows faster look up of metadata by the InputFormat and easy adjunction of custom file footers to configure how the data should be read by specific application that require converting the data.
 
 # To do
 - Skiplists to skip values in a row group when a filter is being evaluated on a different column.
