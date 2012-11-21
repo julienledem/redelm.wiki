@@ -1,4 +1,4 @@
-The Redelm file format is a columnar format inspired by the ColumnIO format described in the Dremel paper from Google. Its primary target is HDFS
+The RedElm file format is a columnar format inspired by the ColumnIO format described in the Dremel paper from Google. Its primary target is HDFS.
 
 # Overview
 The records are organized in row groups.
@@ -20,6 +20,7 @@ Meta data is stored in a footer.
 - The file can be generated in one pass from a M/R jobs (either from mappers or reducers)
 - The format should be readable in any language and not be tied to Java
 - Application-specific metadata blocks can be added in the footer to allow customization of the conversion. For example when writing from Pig, a Pig metadata block is added with the Pig Schema. This allows converting the data back to the original Pig schema. (for example Pig Maps are converted to list of key/value pairs, the Pig schema is required to convert it back to a Map and not a bag of key/value tuples)
+- Column data in a row group has a header to record the encoding used in this particular data block for this particular column. It should also allow not compressing the content of the column.
 
 # Design choices
 - the meta data is stored in a footer as it is accumulated in memory while writing row groups. Once all the data blocks (1 per row group) have been written, the meta data blocks are appended at the end of the file. 
@@ -27,15 +28,14 @@ Meta data is stored in a footer.
 - a given row group is buffered in memory and is flushed to disk when a threshold is reached.
 - meta data blocks are stored in JSON (TODO) (To simplify backward compatibility and compatibility)
 - the footer is gZipped.
-- a summary file consolidating all the footers from the part file is created in the partition directory. This allows faster look up of metadata by the InputFormat and easy adjunction of custom file footers to configure how the data should be read by specific application that require converting the data.
+- a summary file consolidating all the footers from the part file is created in the partition directory. This allows faster look up of metadata by the InputFormat and easy adjunction of custom file footers to configure how the data should be read by specific applications that require converting the data to their own types.
 
 # To do
 - Skiplists to skip values in a row group when a filter is being evaluated on a different column.
 - Look into setting the HDFS block size to a large value (1-2GB) for the resulting file. The goal being to ensure complete collocation of column data withing the same data block (the row groups do no cross HDFS block boundary)
 
 # File layout:
-![RedElm File Format](https://raw.github.com/julienledem/redelm/master/doc/file_format/FileFormat.png)
-
+_See the picture after the description_
 - 8 bytes magic number: 82, 101, 100, 32, 69, 108, 109, 10 ("RedElm\n": to avoid trying to read non-redelm files)
 - row group (repeated):
   - column (repeated):
@@ -66,11 +66,12 @@ Meta data is stored in a footer.
         - r uncompressed size (useful for planning)
         - d uncompressed size
         - data uncompressed size
-  - Pig Block: (optional)
+  - Pig Block: (optional: shown as an example, only the Pig extension of the InputFormat knows about this)
     - Pig Schema (to allow reading with the exact same schema used to write as the conversion from Pig schema to RedElm schema is lossy)
-  - Thrift Block: (optional)
+  - Thrift Block: (optional: same thing, the format just allows arbitrary named metadata blocs in the footer)
     - thrift class name (same thing)
 - footer index
 - Magic number
 
+![RedElm File Format](https://raw.github.com/julienledem/redelm/master/doc/file_format/FileFormat.png)
 
