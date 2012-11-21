@@ -32,6 +32,8 @@ Meta data is stored in a footer.
 - Look into setting the HDFS block size to a large value (1-2GB) for the resulting
 
 # File layout:
+![RedElm File Format](https://raw.github.com/julienledem/redelm/master/doc/file_format/FileFormat.png)
+
 - 8 bytes magic number: 82, 101, 100, 32, 69, 108, 109, 10 ("RedElm\n": to avoid trying to read non-redelm files)
 - row group (repeated):
   - column (repeated):
