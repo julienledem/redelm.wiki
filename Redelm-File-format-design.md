@@ -1,0 +1,72 @@
+The Redelm file format is a columnar format inspired by the ColumnIO format described in the Dremel paper from Google. Its primary target is HDFS
+
+# Overview
+The records are organized in row groups.
+Each row group is organized by column.
+There are three columns per leaf of the schema (primitive type):
+ - repetition level
+ - definition level
+ - data
+Each column chunk in a row group is compressed using the configured Hadoop CompressionCodec.
+Meta data is stored in a footer.
+
+# Goals
+- The primary target is HDFS
+- each column chunk can be read independently so that only the data for the fields accessed is read.
+- all the column data for the same row group should be collocated to speedup record assembly.
+- Repetition levels and definition levels can be read independently of the data (for example for fast count implementation)
+- row groups should be large enough to amortize IO seek cost over scan.
+- backward compatibility: The format should allow for new extensions (column data encoding: dictionary, delta, ...) to be implemented while allowing new versions of the library to read old versions of the files.
+- The file can be generated in one pass from a M/R jobs (either from mappers or reducers), the amount of data
+- the format should be readable in any language and not be tied to Java
+
+# Design choices
+- the meta data in stored in a footer as it is accumulated in memory while writing row groups. Once all the data is written, it is appended at the end of the file. 
+- the index of the footer is stored at the very end of the file to allow finding the footer.
+- a given row group is buffered in memory and is flushed to disk when a threshold is reached.
+- meta data blocks are stored in JSON (TODO) (To simplify backward compatibility and compatibility)
+- the footer is gZipped.
+
+# To do
+- Skiplists to skip values in a row group when a filter as been evaluated on a different column.
+- Look into setting the HDFS block size to a large value (1-2GB) for the resulting
+
+# File layout:
+- 8 bytes magic number: 82, 101, 100, 32, 69, 108, 109, 10 ("RedElm\n": to avoid trying to read non-redelm files)
+- row group (repeated):
+  - column (repeated):
+     - repetition levels (ShortInt compressed)
+     - definition levels (compressed)
+     - data:
+        - header: describes the encoding of the data (ToDo)
+        - actual data: (compressed)
+- the footer stores metadata blocks:
+  - file version
+  - metadata blocks count
+  - RedElm block: (required)
+    - File level metadata
+      - RedElm schema
+      - Codec used to compress (TODO: make it the symbolic name => lzo, gz, ...)
+    - block level meta data. For each block:
+      - start index (could replace by block length)
+      - end index (could replace by block length)
+      - record count
+      - columns for this block:
+        - r start (could replace by r length)
+        - d start (could replace by d length) 
+        - data start  (could replace by data length)
+        - data end  (could replace by data length)
+        - identifier (path in the schema)
+        - type (one of the primitive types)
+        - values count
+        - r uncompressed size (useful for planning)
+        - d uncompressed size
+        - data uncompressed size
+  - Pig Block: (optional)
+    - Pig Schema (to allow reading with the exact same schema used to write as the conversion from Pig schema to RedElm schema is lossy)
+  - Thrift Block: (optional)
+    - thrift class name (same thing)
+- footer index
+- Magic number
+
+
