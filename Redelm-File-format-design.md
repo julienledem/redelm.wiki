@@ -12,24 +12,25 @@ Meta data is stored in a footer.
 
 # Goals
 - The primary target is HDFS
-- each column chunk can be read independently so that only the data for the fields accessed is read.
-- all the column data for the same row group should be collocated to speedup record assembly.
+- Each column chunk can be read independently so that only the data for the fields accessed is read.
+- All the column data for the same row group should be collocated to speedup record assembly.
 - Repetition levels and definition levels can be read independently of the data (for example for fast count implementation)
-- row groups should be large enough to amortize IO seek cost over scan.
-- backward compatibility: The format should allow for new extensions (column data encoding: dictionary, delta, ...) to be implemented while allowing new versions of the library to read old versions of the files.
-- The file can be generated in one pass from a M/R jobs (either from mappers or reducers), the amount of data
-- the format should be readable in any language and not be tied to Java
+- Row groups should be large enough to amortize IO seek cost over scan.
+- Backward compatibility: The format should allow for new extensions (column data encoding: dictionary, delta, ...) to be implemented while allowing new versions of the library to read old versions of the files.
+- The file can be generated in one pass from a M/R jobs (either from mappers or reducers)
+- The format should be readable in any language and not be tied to Java
+- Application-specific metadata blocks can be added in the footer to allow customization of the conversion. For example when writing from Pig, a Pig metadata block is added with the Pig Schema. This allows converting the data back to the original Pig schema. (for example Pig Maps are converted to list of key/value pairs, the Pig schema is required to convert it back to a Map and not a bag of key/value tuples)
 
 # Design choices
-- the meta data in stored in a footer as it is accumulated in memory while writing row groups. Once all the data is written, it is appended at the end of the file. 
+- the meta data is stored in a footer as it is accumulated in memory while writing row groups. Once all the data blocks (1 per row group) have been written, the meta data blocks are appended at the end of the file. 
 - the index of the footer is stored at the very end of the file to allow finding the footer.
 - a given row group is buffered in memory and is flushed to disk when a threshold is reached.
 - meta data blocks are stored in JSON (TODO) (To simplify backward compatibility and compatibility)
 - the footer is gZipped.
 
 # To do
-- Skiplists to skip values in a row group when a filter as been evaluated on a different column.
-- Look into setting the HDFS block size to a large value (1-2GB) for the resulting
+- Skiplists to skip values in a row group when a filter is being evaluated on a different column.
+- Look into setting the HDFS block size to a large value (1-2GB) for the resulting file. The goal being to ensure complete collocation of column data withing the same data block (the row groups do no cross HDFS block boundary)
 
 # File layout:
 ![RedElm File Format](https://raw.github.com/julienledem/redelm/master/doc/file_format/FileFormat.png)
@@ -48,7 +49,7 @@ Meta data is stored in a footer.
   - RedElm block: (required)
     - File level metadata
       - RedElm schema
-      - Codec used to compress (TODO: make it the symbolic name => lzo, gz, ...)
+      - Codec used to compress (TODO: This is one of a predefined set to ensure cross language compatibility. for example => lzo, gz, snappy, ...)
     - block level meta data. For each block:
       - start index (could replace by block length)
       - end index (could replace by block length)
