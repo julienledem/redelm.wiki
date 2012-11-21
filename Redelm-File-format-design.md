@@ -1,5 +1,7 @@
 The RedElm file format is a columnar format inspired by the ColumnIO format described in the Dremel paper from Google. Its primary target is HDFS.
 
+This document reflects the current state of thinking around this format. It is *not* set in stone and is up for discussion.
+
 # Overview
 The records are organized in row groups.
 Each row group is organized by column.
@@ -53,7 +55,7 @@ _See the picture after the description_
   - RedElm block: (required)
     - File level metadata
       - RedElm schema
-      - Codec used to compress (TODO: This is one of a predefined set to ensure cross language compatibility. for example => lzo, gz, snappy, ...)
+      - Codec used to compress (TODO: This is one of a predefined set to ensure cross language compatibility. for example => lzo, gz, snappy, ...) this is a generic compression codec applied on top of existing encoding. It may be optionally turn off per column. (TBD)
     - block level meta data. For each block:
       - start index (could replace by block length)
       - end index (could replace by block length)
