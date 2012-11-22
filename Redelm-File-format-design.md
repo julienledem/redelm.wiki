@@ -28,9 +28,9 @@ Meta data is stored in a footer.
 - the meta data is stored in a footer as it is accumulated in memory while writing row groups. Once all the data blocks (1 per row group) have been written, the meta data blocks are appended at the end of the file. 
 - the index of the footer is stored at the very end of the file to allow finding the footer.
 - a given row group is buffered in memory and is flushed to disk when a threshold is reached.
-- meta data blocks are stored in JSON (TODO) (To simplify backward compatibility and compatibility)
+- meta data blocks are stored in JSON (TODO) (To simplify backward and cross language compatibility)
 - the footer is gZipped.
-- a summary file consolidating all the footers from the part file is created in the partition directory. This allows faster look up of metadata by the InputFormat and easy adjunction of custom file footers to configure how the data should be read by specific applications that require converting the data to their own types.
+- In general caching the meta data would be a good idea (HBase, HCatalog?). As a simplest version of this, a summary file consolidating all the footers from the part files is created in the partition directory. This allows faster look up of metadata by the InputFormat and easy adjunction of custom file footers to configure how the data should be read by specific applications that require converting the data to their own types.
 - we want to allow application specific customization without breaking cross compatibility. (Pig, Hive, ...)
 
 # To do
