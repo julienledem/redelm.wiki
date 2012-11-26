@@ -1,7 +1,8 @@
 To understand the examples given in the [Dremel paper](http://research.google.com/pubs/pub36632.html) it is useful to annotate the schema with the corresponding definition level and repetition level.
 See example figure 2 and 3 in the paper 
 
-## The paper uses the following schema as an example:
+## Nested schema to columns
+The paper uses the following schema as an example:
 <pre>
 message Document {
   required int64 DocId;
