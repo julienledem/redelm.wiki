@@ -45,3 +45,72 @@ Here is the schema annotated with the actual levels to help follow along the exa
 ![Schema annotated](https://github.com/julienledem/redelm/raw/master/doc/dremel_paper/schema.png)
 
 [Dremel paper](http://research.google.com/pubs/pub36632.html)
+
+## Step by step:
+R1
+<pre>
+DocId: 10
+Links
+  Forward: 20
+  Forward: 40
+  Forward: 60
+Name
+  Language
+    Code: 'en-us'
+    Country: 'us'
+  Language
+    Code: 'en'
+  Url: 'http://A'
+Name
+  Url: 'http://B'
+Name
+  Language
+    Code: 'en-gb'
+    Country: 'gb'
+</pre>
+outputs:
+<pre>
+R = 0 (current repetition level)
+DocId: 10, R:0, D:0
+Links.Backward: NULL, R:0, D:1 (no value defined so D &lt; 2)
+Links.Forward: 20, R:0, D:2
+R = 1 (we are repeating 'Links.Forward' of level 1)
+Links.Forward: 40, R:1, D:2
+R = 1 (we are repeating 'Links.Forward' again of level 1)
+Links.Forward: 60, R:1, D:2
+<- Back to the root level: R=0
+Name.Language.Code: en-us, R:0, D:2
+Name.Language.Country: us, R:0, D:3
+R = 1 (we are repeating 'Name.Language' of level 2)
+Name.Language.Code: en, R:2, D:2
+Name.Language.Country: NULL, R:2, D:2 (no value defined so D &lt; 3)
+Name.Url: http://A, R:0, D:2
+R = 1 (we are repeating 'Name' of level 1)
+Name.Language.Code: NULL, R:1, D:1 (Only Name is defined so D = 1)
+Name.Language.Country: NULL, R:1, D:1
+Name.Url: http://B, R:1, D:2
+R = 1 (we are repeating 'Name' again of level 1)
+Name.Language.Code: en-gb, R:1, D:2
+Name.Language.Country: gb, R:1, D:3
+Name.Url: NULL, R:1, D:1
+</pre>
+R2
+<pre>
+DocId: 20
+Links
+  Backward: 10
+  Backward: 30
+  Forward:  80
+Name
+  Url: 'http://C'
+</pre>
+outputs:
+<pre>
+DocId: 20, R:0, D:0
+Links.Backward: 10, R:0, D:2
+Links.Backward: 30, R:1, D:2
+Links.Forward: 80, R:0, D:2
+Name.Language.Code: NULL, R:0, D:1
+Name.Language.Country: NULL, R:0, D:1
+Name.Url: http://C, R:0, D:2
+</pre>
