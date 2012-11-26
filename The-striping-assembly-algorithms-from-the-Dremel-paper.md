@@ -78,7 +78,7 @@ R = 1 (we are repeating 'Links.Forward' of level 1)
 Links.Forward: 40, R:1, D:2
 R = 1 (we are repeating 'Links.Forward' again of level 1)
 Links.Forward: 60, R:1, D:2
-<- Back to the root level: R=0
+Back to the root level: R=0
 Name.Language.Code: en-us, R:0, D:2
 Name.Language.Country: us, R:0, D:3
 R = 1 (we are repeating 'Name.Language' of level 2)
