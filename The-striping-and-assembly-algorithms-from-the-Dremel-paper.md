@@ -1,4 +1,4 @@
-To understand the examples given in the [Dremel paper](http://research.google.com/pubs/pub36632.html) it is useful to annotate the schema with the corresponding definition level and repetition level.
+To understand the examples given in the [Dremel paper](https://research.google.com/pubs/archive/36632.pdf) it is useful to annotate the schema with the corresponding definition level and repetition level.
 See example figure 2 and 3 in the paper 
 
 ## Nested schema to columns
@@ -45,7 +45,7 @@ Required fields are always defined and do not need a definition level. Non repea
 Here is the schema annotated with the actual levels to help follow along the example in the paper:
 ![Schema annotated](https://github.com/julienledem/redelm/raw/master/doc/dremel_paper/schema.png)
 
-[Dremel paper](http://research.google.com/pubs/pub36632.html)
+[Dremel paper](https://research.google.com/pubs/archive/36632.pdf)
 
 ## Step by step:
 R1
